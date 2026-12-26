@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Daybook</title>
+<meta name="description" content="A planner you can write in, with habits, mood, goals and focus on a living sea. Works without internet.">
+<meta name="theme-color" content="#1c2a42">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="life.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daybook">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>#plan:not([hidden])::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#1c2a42;z-index:60;pointer-events:none}</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="life">
+  <div id="pager" tabindex="-1"></div>
+  <header id="top"><button id="gear" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="bk" data-a="lPlan" aria-label="Open your planner"><span></span></button></header>
+  <nav id="dial" aria-label="Views"><div></div></nav>
+</div>
+<div id="plan" hidden>
+  <header id="bar"></header>
+  <div id="stage"><div id="zoom"><div id="book"></div></div></div>
+  <div id="opts" hidden></div>
+  <nav id="tools" aria-label="Writing tools"></nav>
+</div>
+<div id="intro" hidden></div>
+<div id="pop" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script src="core.js"></script>
+<script src="life.js"></script>
+<script src="book.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

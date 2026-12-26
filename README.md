@@ -1,0 +1,26 @@
+# Daybook
+
+A planner you can write in, set on a living sea that changes with your day: to-dos, habits, mood, water, movement, sleep, focus, goals and vision photos, plus a bound paper planner with pens, stickers, templates, PDF import and export.
+
+It installs on iPhone, iPad, Android, Mac and Windows, and works without internet.
+
+- **iPhone or iPad:** open it in Safari, tap Share, then Add to Home Screen
+- **Android, Windows or Mac (Chrome or Edge):** open Settings in Daybook, then Install Daybook on this device
+
+## Where entries are kept
+
+On the device, in the browser's own storage (IndexedDB). Nothing is sent anywhere. Each device, and each web address, keeps its own copy. To move a planner, use Settings, then Download backup and Restore. Backups include photos.
+
+## Files
+
+No build step, no server, no paid services. Everything is in `public/`:
+
+- `scene.js` the sky and sea, `life.js` the daily views
+- `book.js` the paper planner, `studio.js` its tools, templates and customizing
+- `core.js` entries, `app.js` on-device storage and installing
+
+After changing anything in `public/`, run `node scripts/release.mjs` so installed copies pick it up.
+
+Two repos hold the same files: `Daybook` (Vercel) and `Daybook-Cloudflare` (Cloudflare). `vercel.json` and `wrangler.toml` both serve `public/`.
+
+Libraries: [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) and [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro) (MIT). Handwriting fonts come from Google Fonts.
