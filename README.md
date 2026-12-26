@@ -15,7 +15,7 @@ On the device, in the browser's own storage (IndexedDB). Nothing is sent anywher
 
 No build step, no server, no paid services. Everything is in `public/`:
 
-- `scene.js` the sky and sea, `life.js` the daily views
+- `scene.js` the sky and sea, `life.js` the daily views, `dash.js` the full-page dashboard, `gfx.js` the glass, dial, dot numbers and charts they share
 - `book.js` the paper planner, `studio.js` its tools, templates and customizing
 - `core.js` entries, `app.js` on-device storage and installing
 
