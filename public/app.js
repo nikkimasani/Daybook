@@ -10,8 +10,8 @@
   const full = () => toast('This device is out of space. Download a backup, then free some up.');
 
   async function load() {
-    const r = indexedDB.open('daybook', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('docs', { keyPath: 'id' }); r.result.createObjectStore('files'); };
+    const r = indexedDB.open('daybook', 2);
+    r.onupgradeneeded = () => { const has = r.result.objectStoreNames; if (!has.contains('docs')) r.result.createObjectStore('docs', { keyPath: 'id' }); for (const n of ['files', 'base', 'meta']) if (!has.contains(n)) r.result.createObjectStore(n); };
     db = await ask(r);
     db.onversionchange = () => db.close();
     const t = db.transaction(['docs', 'files']), f = t.objectStore('files');
@@ -34,7 +34,10 @@
     if (!sample) soft();
   }
 
+  const table = n => { const s = m => db.transaction(n, m).objectStore(n); return { get: k => ask(s('readonly').get(k)), all: () => ask(s('readonly').getAll()), keys: () => ask(s('readonly').getAllKeys()), put: (k, v) => ask(s('readwrite').put(v, k)), clear: () => ask(s('readwrite').clear()) }; };
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   window.DaybookStore = {
+    table,
     docs: null,
     async save(m) {
       const set = [], del = [];
@@ -51,6 +54,7 @@
         await done(t);
         localStorage.removeItem(LAST);
         bc?.postMessage({ set, del });
+        DaybookSync.touch([...was.keys()]);
       } catch {
         was.forEach((o, id) => { if (o) saved.set(id, o); else saved.delete(id); });
         full();
@@ -65,11 +69,12 @@
       const gone = [...urls.keys()].filter(id => /^f-/.test(id) && !used.has(id) && parseInt(id.split('-')[1], 36) < old);
       if (gone.length) { const s = db.transaction('files', 'readwrite').objectStore('files'); gone.forEach(id => { s.delete(id); urls.delete(id); }); }
       navigator.storage?.persist?.().catch(() => {});
-      extras();
+      setTimeout(() => { extras(); DaybookSync.begin(); }, 0); // after the planner has set up its own screens
     }
   };
   window.DaybookFiles = {
-    url: id => urls.get(id),
+    url: id => urls.get(id) || BLANK, has: id => urls.has(id),
+    async clear() { urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); await table('files').clear(); },
     get: id => ask(db.transaction('files').objectStore('files').get(id)),
     async put(id, b) {
       try { const t = db.transaction('files', 'readwrite'); t.objectStore('files').put(b, id); await done(t); } catch (e) { full(); throw e; }
@@ -88,13 +93,15 @@
     const settings = A.settings, erase = A.wipeYes, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     A.settings = function () {
       settings.apply(this, arguments);
+      if (!sample) { const b = document.createElement('button'); b.className = 'bt' + (DaybookSync.on() ? '' : ' main'); b.style.width = '100%'; b.dataset.a = 'sync'; b.textContent = DaybookSync.on() ? 'Sync and account' : 'Sync across your devices'; $('#sync').after(b); }
       if (installed() || framed || sample || !(offer || apple)) return;
       const p = document.createElement('div');
       p.innerHTML = offer ? '<button class="bt" style="width:100%" data-a="install">Install Daybook on this device</button>' : '<p style="color:var(--soft)">To install Daybook: tap Share in Safari, then Add to Home Screen.</p>';
       $('#sync').before(p.firstChild);
     };
+    Object.assign(A, DaybookSync.acts);
     A.install = async () => { const o = offer; offer = null; $('#dlg').close(); await o?.prompt(); };
-    A.wipeYes = function () { erase.apply(this, arguments); db.transaction('files', 'readwrite').objectStore('files').clear(); };
+    A.wipeYes = function () { erase.apply(this, arguments); DaybookFiles.clear(); DaybookSync.wiped(); };
   }
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();

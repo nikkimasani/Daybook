@@ -52,7 +52,7 @@ async function flush(){
 }
 const goals=(sc,p)=>all('goal').filter(g=>g.sc===sc&&g.p===p);
 const status=()=>{const e=$('#sync');if(e)e.textContent=syncText()};
-const syncText=()=>sample?'You’re looking at the example. Your own planner is safe.':mode==='sync'?(dirty.size?'Saving…':'Saved to your Claude account and synced across your devices.'):mode==='full'?'Your synced storage is full. New entries stay on this device.':mode==='wait'?'Can’t reach your synced planner yet. Entries are kept on this device.':window.DaybookStore?'Saved on this device, and it works without internet. Download a backup now and then.':'Saved in this browser only. Download a backup now and then.';
+const syncText=()=>sample?'You’re looking at the example. Your own planner is safe.':mode==='sync'?(dirty.size?'Saving…':'Saved to your Claude account and synced across your devices.'):mode==='full'?'Your synced storage is full. New entries stay on this device.':mode==='wait'?'Can’t reach your synced planner yet. Entries are kept on this device.':window.DaybookStore?DaybookSync.text():'Saved in this browser only. Download a backup now and then.';
 
 /* ---------- planner logic ---------- */
 const wkStart=s=>plus(s,-((D(s).getDay()-(+set().start)+7)%7));

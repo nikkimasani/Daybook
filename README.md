@@ -9,7 +9,11 @@ It installs on iPhone, iPad, Android, Mac and Windows, and works without interne
 
 ## Where entries are kept
 
-On the device, in the browser's own storage (IndexedDB). Nothing is sent anywhere. Each device, and each web address, keeps its own copy. To move a planner, use Settings, then Download backup and Restore. Backups include photos.
+On the device first, in the browser's own storage (IndexedDB), so everything works without internet and without an account.
+
+Signing in is optional (Settings, then Sync across your devices). It keeps one planner on every device, photos included. Entries go to a private Supabase table (`daybook_docs`) and photo folder (`daybook`) that only that account can open, through row-level security. The key in `sync.js` is the publishable one and is meant to be public. Changes made in two places are merged field by field, and pen strokes and stickers from both sides are kept.
+
+Backups (Settings, then Download backup and Restore) include photos and work with or without an account.
 
 ## Files
 
@@ -17,7 +21,7 @@ No build step, no server, no paid services. Everything is in `public/`:
 
 - `scene.js` the sky and sea, `life.js` the daily views, `dash.js` the full-page dashboard, `gfx.js` the glass, dial, dot numbers and charts they share
 - `book.js` the paper planner, `studio.js` its tools, templates and customizing
-- `core.js` entries, `app.js` on-device storage and installing
+- `core.js` entries, `app.js` on-device storage and installing, `sync.js` the optional account
 
 After changing anything in `public/`, run `node scripts/release.mjs` so installed copies pick it up.
 
